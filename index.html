@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>피타고라스와 함께 찾는 정리</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>피타고라스와 함께 찾는 정리</h1>
+  </header>
+
+  <main class="app">
+    <!-- 탐구 영역 -->
+    <section class="panel">
+      <nav class="tabs">
+        <button data-stage="1">① 관찰</button>
+        <button data-stage="2">② 발견</button>
+        <button data-stage="3">③ 정당화</button>
+      </nav>
+
+      <div class="explore-body">
+        <!-- ① 관찰 -->
+        <div class="stage" id="stage1">
+          <p class="task"><b>모눈 한 칸의 길이는 1이에요.</b> 직각삼각형 ABC의 세 변을 한 변으로 하는 정사각형 P, Q, R의 넓이를 구해 표를 채워 보세요.</p>
+          <div class="figs">
+            <div class="fig"><svg id="fig1"></svg>[그림 1]</div>
+            <div class="fig"><svg id="fig2"></svg>[그림 2]</div>
+            <div class="fig"><svg id="fig3"></svg>[그림 3]</div>
+          </div>
+          <div class="tools">
+            <button class="btn toggle" id="boxToggle1">▢ R을 둘러싼 정사각형 보기</button>
+          </div>
+          <table class="areas">
+            <thead><tr><th></th><th>P의 넓이</th><th>Q의 넓이</th><th>R의 넓이</th></tr></thead>
+            <tbody id="areaRows"></tbody>
+          </table>
+        </div>
+
+        <!-- ② 발견 -->
+        <div class="stage" id="stage2" hidden>
+          <p class="task"><b>표에서 찾은 규칙을 말해 보세요.</b> 직각삼각형 ABC에서 AB, BC, CA의 길이 사이에는 어떤 관계가 있을까요? 아래에서 직각삼각형을 직접 만들어 P, Q, R의 넓이를 구하고, 찾은 규칙이 맞는지 확인해 보세요.</p>
+          <div class="maker">
+            <div class="maker-ctrl">
+              <span>BC</span>
+              <button class="btn step" data-side="a" data-d="-1">−</button>
+              <b id="makerA">4</b>칸
+              <button class="btn step" data-side="a" data-d="1">+</button>
+            </div>
+            <div class="maker-ctrl">
+              <span>CA</span>
+              <button class="btn step" data-side="b" data-d="-1">−</button>
+              <b id="makerB">3</b>칸
+              <button class="btn step" data-side="b" data-d="1">+</button>
+            </div>
+            <button class="btn toggle" id="boxToggle2">▢ R을 둘러싼 정사각형 보기</button>
+          </div>
+          <div class="maker-fig"><svg id="makerFig"></svg></div>
+        </div>
+
+        <!-- ③ 정당화 -->
+        <div class="stage" id="stage3" hidden>
+          <p class="task"><b>이 규칙이 모든 직각삼각형에서 왜 성립하는지 설명해 보세요.</b> 직각삼각형을 a배, b배, c배 한 세 삼각형을 이리저리 붙여 도형을 만들고, 그 도형으로 이유를 설명해 보세요.</p>
+          <div class="intro">
+            <svg id="origTri" viewBox="0 0 120 90"></svg>
+            <div>원래 직각삼각형(직각을 낀 두 변 a, b, 빗변 c)을 <b>a배, b배, c배</b> 해서 아래 세 삼각형을 만들었어요.<br>○와 ●는 크기가 같은 각끼리 같은 표시예요.</div>
+          </div>
+          <svg id="board" viewBox="0 0 700 470"></svg>
+          <div class="board-ctrl">
+            <button class="btn" id="flipBtn" disabled>↔ 뒤집기</button>
+            <button class="btn" id="resetBtn">처음 배치로</button>
+            <span class="board-hint" id="selHint">삼각형을 눌러 고르세요.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="explore-foot"><button class="next" id="nextBtn">다음 단계 →</button></div>
+    </section>
+
+    <!-- 힌트 창구 -->
+    <section class="panel tutor">
+      <div class="tutor-head">
+        <svg id="pyth" viewBox="0 0 64 64"></svg>
+        <div><div class="name">피타고라스 할아버지</div><div class="role">답 대신 질문을 줄게요</div></div>
+      </div>
+      <div class="call" id="teacherCall" hidden>
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ffd98a"/><circle cx="32" cy="26" r="11" fill="#fff"/><path d="M14 56c3-12 33-12 36 0" fill="#fff"/><circle cx="28" cy="25" r="1.8" fill="#333"/><circle cx="36" cy="25" r="1.8" fill="#333"/><path d="M28 31q4 3 8 0" stroke="#333" stroke-width="1.6" fill="none"/></svg>
+        <div><div class="big">🙋 선생님 도와주세요</div><div class="small">손을 들거나 화면을 들어 선생님께 보여 주세요.</div></div>
+        <button class="btn close" id="callClose">닫기</button>
+      </div>
+      <div class="chat" id="chat"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" placeholder="생각한 것을 자유롭게 써 보세요" maxlength="500"></textarea>
+        <button type="submit" id="sendBtn">보내기</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="logic.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

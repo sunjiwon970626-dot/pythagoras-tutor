@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[미리보기] 피타고라스와 함께 찾는 정리</title>
+<style>
+  :root {
+    --bg: #f6f3ec; --card: #fff; --ink: #2b2b2b; --sub: #6b6b6b; --line: #e2ddd2;
+    --main: #2f5d62; --accent: #e0893a;
+    --p: #f4c7cf; --p-line: #d9788a; --q: #fbd9ae; --q-line: #e39a45; --r: #bcd6f0; --r-line: #5b8fc7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 14px 20px 8px; }
+  header h1 { margin: 0; font-size: 22px; color: var(--main); }
+
+  .app { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; padding: 8px 20px 20px; height: calc(100vh - 60px); min-height: 640px; }
+  .panel { background: var(--card); border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; flex-direction: column; overflow: hidden; }
+
+  /* 탐구 영역 */
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; padding: 14px 8px; font-size: 17px; border: 0; background: none; color: var(--sub); font-family: inherit; }
+  .tabs button.on { color: var(--main); font-weight: 700; box-shadow: inset 0 -3px 0 var(--main); }
+  .explore-body { padding: 16px 18px; overflow: auto; flex: 1; }
+  .task { font-size: 17px; line-height: 1.6; margin: 0 0 12px; }
+  .task b { color: var(--main); }
+  .figs { display: flex; gap: 10px; justify-content: space-between; }
+  .fig { flex: 1; text-align: center; font-size: 14px; color: var(--sub); }
+  .fig svg { width: 100%; height: auto; max-height: 26vh; background: #fff; }
+  .tools { margin: 10px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 15px; font-family: inherit; }
+  .btn.toggle.on { background: #e8f0f7; border-color: var(--r-line); }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px; text-align: center; }
+  th { background: #f1efe9; font-weight: 600; }
+  td input { width: 70px; min-height: 40px; font-size: 17px; text-align: center; border: 1px solid var(--line); border-radius: 8px; }
+  td .fixed { display: inline-block; width: 70px; }
+  .explore-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+  .next { min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: var(--main); color: #fff; font-size: 17px; font-family: inherit; }
+  .next.glow { box-shadow: 0 0 0 4px #f6c98d; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px #f6c98d55; } }
+
+  /* 힌트 창구 */
+  .tutor-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #eef4f3; }
+  .tutor-head svg { width: 64px; height: 64px; flex: none; }
+  .tutor-head .name { font-weight: 700; color: var(--main); font-size: 17px; }
+  .tutor-head .role { font-size: 13px; color: var(--sub); }
+  .chat { flex: 1; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 16px; line-height: 1.55; }
+  .msg.ai { background: #eef4f3; border-top-left-radius: 4px; align-self: flex-start; }
+  .msg.me { background: #fff1de; border-top-right-radius: 4px; align-self: flex-end; }
+  .msg.wait { color: var(--sub); }
+  .composer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  .composer textarea { flex: 1; resize: none; min-height: 48px; font-size: 16px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); font-family: inherit; }
+  .composer button { min-width: 72px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 16px; font-family: inherit; }
+
+  /* 미리보기 아래쪽: 다른 장면 */
+  .extra { padding: 0 20px 40px; }
+  .extra h2 { font-size: 18px; color: var(--main); margin: 24px 0 10px; }
+  .note { font-size: 14px; color: var(--sub); margin: 0 0 10px; }
+  .call { display: flex; align-items: center; gap: 16px; background: #fff7d6; border: 3px solid #f2c230; border-radius: 18px; padding: 18px 22px; max-width: 620px; }
+  .call .big { font-size: 26px; font-weight: 800; color: #8a5a00; }
+  .call .small { font-size: 15px; color: #6b5a2a; margin-top: 4px; }
+  .call .close { margin-left: auto; }
+  .scenes { display: flex; gap: 12px; flex-wrap: wrap; }
+  .scene { background: #fff; border-radius: 14px; padding: 10px; flex: 1; min-width: 380px; text-align: center; font-size: 14px; color: var(--sub); }
+  .scene svg { width: 100%; height: 330px; }
+  .anim-ctrl { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+
+  /* 세로 화면 */
+  @media (max-aspect-ratio: 1/1) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .panel.tutor { height: 520px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>피타고라스와 함께 찾는 정리</h1>
+</header>
+
+<main class="app">
+  <section class="panel">
+    <nav class="tabs">
+      <button class="on">① 관찰</button>
+      <button>② 발견</button>
+      <button>③ 정당화</button>
+    </nav>
+    <div class="explore-body">
+      <p class="task"><b>모눈 한 칸의 길이는 1이에요.</b> 직각삼각형 ABC의 세 변을 한 변으로 하는 정사각형 P, Q, R의 넓이를 구해 표를 채워 보세요.</p>
+      <div class="figs">
+        <div class="fig"><svg id="f1"></svg>[그림 1]</div>
+        <div class="fig"><svg id="f2"></svg>[그림 2]</div>
+        <div class="fig"><svg id="f3"></svg>[그림 3]</div>
+      </div>
+      <div class="tools">
+        <button class="btn toggle on">▢ R을 둘러싼 정사각형 보기</button>
+      </div>
+      <table>
+        <tr><th></th><th>P의 넓이</th><th>Q의 넓이</th><th>R의 넓이</th></tr>
+        <tr><th>[그림 1]</th><td><span class="fixed">4</span></td><td><input value=""></td><td><input></td></tr>
+        <tr><th>[그림 2]</th><td><input value="9"></td><td><span class="fixed">1</span></td><td><input></td></tr>
+        <tr><th>[그림 3]</th><td><input></td><td><input></td><td><span class="fixed">13</span></td></tr>
+      </table>
+    </div>
+    <div class="explore-foot"><button class="next glow">다음 단계: 발견 →</button></div>
+  </section>
+
+  <section class="panel tutor">
+    <div class="tutor-head">
+      <svg id="pyth" viewBox="0 0 64 64"></svg>
+      <div><div class="name">피타고라스 할아버지</div><div class="role">답 대신 질문을 줄게요</div></div>
+    </div>
+    <div class="chat">
+      <div class="msg ai">안녕! 모눈종이 위에 정사각형이 세 개 있지? P와 Q는 칸을 세면 되겠구나. 먼저 [그림 1]의 Q 넓이부터 구해 볼래?</div>
+      <div class="msg me">Q는 4요. 근데 R은 기울어져 있어서 못 세겠어요.</div>
+      <div class="msg ai">좋아, Q는 맞게 셌어. R은 칸이 반듯하지 않구나. 그럼 R을 딱 둘러싸는 반듯한 정사각형을 생각해 보면 어떨까? 그 넓이와 R 사이에는 무엇이 남아 있니?</div>
+      <div class="msg ai wait">…</div>
+    </div>
+    <div class="composer">
+      <textarea placeholder="생각한 것을 자유롭게 써 보세요"></textarea>
+      <button>보내기</button>
+    </div>
+  </section>
+</main>
+
+<section class="extra">
+  <h2>다른 장면 ①: 선생님 호출 (계속 막혔을 때)</h2>
+  <p class="note">AI가 "선생님을 불러 볼까?"라고 권하면 힌트 창구 위에 크게 뜹니다.</p>
+  <div class="call">
+    <svg width="56" height="56" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ffd98a"/><circle cx="32" cy="26" r="11" fill="#fff"/><path d="M14 56c3-12 33-12 36 0" fill="#fff"/><circle cx="28" cy="25" r="1.8" fill="#333"/><circle cx="36" cy="25" r="1.8" fill="#333"/><path d="M28 31q4 3 8 0" stroke="#333" stroke-width="1.6" fill="none"/></svg>
+    <div><div class="big">🙋 선생님 도와주세요</div><div class="small">손을 들거나 화면을 들어 선생님께 보여 주세요.</div></div>
+    <button class="btn close">닫기</button>
+  </div>
+
+  <h2>다른 장면 ②: ③ 정당화 애니메이션 (교과서 219쪽)</h2>
+  <p class="note">과제: "이 규칙이 모든 직각삼각형에서 왜 성립하는지 설명해 보세요." · 장면이 차례로 움직이고, 결론 식은 화면에 쓰지 않습니다.</p>
+  <div class="scenes">
+    <div class="scene"><svg id="s1" viewBox="0 0 300 190"></svg>장면 1: 직각삼각형</div>
+    <div class="scene"><svg id="s2" viewBox="0 0 300 260"></svg>장면 2: a배, b배, c배 한 닮은 삼각형</div>
+    <div class="scene"><svg id="s3" viewBox="0 0 300 205"></svg>장면 3: 변끼리 붙여 직사각형</div>
+  </div>
+  <div class="anim-ctrl"><button class="btn">◀ 이전</button><button class="btn">▶ 재생</button><button class="btn">⏸</button><button class="btn">다음 ▶</button></div>
+</section>
+
+<script>
+  var NS = "http://www.w3.org/2000/svg";
+  function el(svg, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function pts(list, s, ox, oy) { return list.map(function (p) { return (ox + p[0] * s) + "," + (oy - p[1] * s); }).join(" "); }
+
+  // 모눈 위 직각삼각형과 세 정사각형 (B=(0,0), C=(a,0), A=(a,b))
+  function drawFig(id, a, b, showBox) {
+    var svg = document.getElementById(id), s = 16, W = 8, H = 10;
+    var minX = -3, maxY = 6;
+    svg.setAttribute("viewBox", "0 0 " + (W * s) + " " + (H * s));
+    var ox = -minX * s, oy = maxY * s;
+    for (var i = 0; i <= W; i++) el(svg, "line", { x1: i * s, y1: 0, x2: i * s, y2: H * s, stroke: "#dde3ea", "stroke-width": 1 });
+    for (var j = 0; j <= H; j++) el(svg, "line", { x1: 0, y1: j * s, x2: W * s, y2: j * s, stroke: "#dde3ea", "stroke-width": 1 });
+    var P = [[0,0],[a,0],[a,-a],[0,-a]], Q = [[a,0],[a+b,0],[a+b,b],[a,b]];
+    var R = [[0,0],[a,b],[a-b,b+a],[-b,a]], box = [[-b,0],[a,0],[a,a+b],[-b,a+b]];
+    if (showBox) el(svg, "polygon", { points: pts(box, s, ox, oy), fill: "none", stroke: "#5b8fc7", "stroke-dasharray": "4 3", "stroke-width": 1.5 });
+    el(svg, "polygon", { points: pts(P, s, ox, oy), fill: "#f4c7cf", stroke: "#d9788a" });
+    el(svg, "polygon", { points: pts(Q, s, ox, oy), fill: "#fbd9ae", stroke: "#e39a45" });
+    el(svg, "polygon", { points: pts(R, s, ox, oy), fill: "#bcd6f0", stroke: "#5b8fc7", "fill-opacity": .85 });
+    el(svg, "polygon", { points: pts([[0,0],[a,0],[a,b]], s, ox, oy), fill: "#fff", stroke: "#333", "stroke-width": 1.5 });
+    function lab(p, t, dx, dy) { el(svg, "text", { x: ox + p[0] * s + dx, y: oy - p[1] * s + dy, "font-size": 11, "font-style": "italic" }, t); }
+    lab([a/2, -a/2], "P", -4, 4); lab([a + b/2, b/2], "Q", -4, 4); lab([(a-b)/2, (a+b)/2], "R", -4, 4);
+    lab([0,0], "B", -10, 10); lab([a,0], "C", 2, 12); lab([a,b], "A", 2, -2);
+  }
+  drawFig("f1", 2, 2, false); drawFig("f2", 3, 1, false); drawFig("f3", 3, 2, true);
+
+  // 피타고라스 할아버지 (직접 그린 단순 캐릭터)
+  (function () {
+    var s = document.getElementById("pyth");
+    el(s, "circle", { cx: 32, cy: 32, r: 31, fill: "#cfe3df" });
+    el(s, "circle", { cx: 32, cy: 27, r: 14, fill: "#f6d6b8" });
+    el(s, "path", { d: "M18 26c0-12 28-12 28 0c-3-6-8-8-14-8s-11 2-14 8z", fill: "#e9e4da" });
+    el(s, "path", { d: "M18 28c0 20 28 20 28 0c-3 4-6 5-14 5s-11-1-14-5z", fill: "#f4f1ea", stroke: "#d6d0c4" });
+    el(s, "circle", { cx: 27, cy: 26, r: 1.7, fill: "#333" }); el(s, "circle", { cx: 37, cy: 26, r: 1.7, fill: "#333" });
+    el(s, "path", { d: "M28 33q4 2 8 0", stroke: "#8a6d5a", "stroke-width": 1.5, fill: "none" });
+    el(s, "path", { d: "M17 20q15-10 30 0", stroke: "#6aa36a", "stroke-width": 3, fill: "none", "stroke-linecap": "round" });
+    el(s, "path", { d: "M12 62c3-10 37-10 40 0", fill: "#3e7c8a" });
+  })();
+
+  // 정당화 장면 (교과서 219쪽처럼 a:b = 4:3, y는 아래 방향)
+  // 표시 약속: 직각 □, a와 c 사이의 각 ○, b와 c 사이의 각 ●, 변 길이는 바깥쪽 점선 호
+  function tri(svg, P, fill) {
+    el(svg, "polygon", { points: P.map(function (p) { return p[0] + "," + p[1]; }).join(" "), fill: fill, stroke: "#222", "stroke-width": 1.8, "stroke-linejoin": "round" });
+  }
+  function unit(V, P) { var dx = P[0] - V[0], dy = P[1] - V[1], d = Math.sqrt(dx * dx + dy * dy); return [dx / d, dy / d]; }
+  function rightMark(svg, V, P1, P2, s) {
+    s = s || 8;
+    var a = unit(V, P1), b = unit(V, P2);
+    el(svg, "polyline", { points: [V[0] + a[0] * s, V[1] + a[1] * s, V[0] + (a[0] + b[0]) * s, V[1] + (a[1] + b[1]) * s, V[0] + b[0] * s, V[1] + b[1] * s].join(","), fill: "none", stroke: "#222", "stroke-width": 1 });
+  }
+  // 각 표시: 꼭짓점 V의 이등분선 쪽 안으로 dist만큼 들어간 곳에 ○(open) 또는 ●
+  function angleMark(svg, V, P1, P2, open, dist) {
+    var a = unit(V, P1), b = unit(V, P2), m = [a[0] + b[0], a[1] + b[1]], d = Math.sqrt(m[0] * m[0] + m[1] * m[1]);
+    var half = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))) / 2;
+    dist = dist || Math.max(13, 6.5 / Math.sin(half));
+    el(svg, "circle", { cx: V[0] + m[0] / d * dist, cy: V[1] + m[1] / d * dist, r: 3, fill: open ? "#fff" : "#222", stroke: "#222", "stroke-width": 1 });
+  }
+  function dim(svg, P1, P2, Opp, label, bulge) {
+    bulge = bulge || 9;
+    var mx = (P1[0] + P2[0]) / 2, my = (P1[1] + P2[1]) / 2;
+    var dx = P2[0] - P1[0], dy = P2[1] - P1[1], d = Math.sqrt(dx * dx + dy * dy);
+    var nx = -dy / d, ny = dx / d;
+    if ((Opp[0] - mx) * nx + (Opp[1] - my) * ny > 0) { nx = -nx; ny = -ny; }
+    el(svg, "path", { d: "M" + P1[0] + " " + P1[1] + " Q" + (mx + nx * bulge * 2) + " " + (my + ny * bulge * 2) + " " + P2[0] + " " + P2[1],
+      fill: "none", stroke: "#666", "stroke-width": 1, "stroke-dasharray": "4 3" });
+    el(svg, "text", { x: mx + nx * (bulge + 9), y: my + ny * (bulge + 9) + 5, "font-size": 14, "font-style": "italic", "font-family": "Times New Roman, serif", "text-anchor": "middle" }, label);
+  }
+  // 직각삼각형 [직각 R, ○ 꼭짓점 O, ● 꼭짓점 D], 라벨 [R–O, R–D, O–D]
+  function rtri(svg, P, fill, labels, bulge) {
+    tri(svg, P, fill);
+    rightMark(svg, P[0], P[1], P[2]);
+    angleMark(svg, P[1], P[0], P[2], true);
+    angleMark(svg, P[2], P[0], P[1], false);
+    if (labels) {
+      dim(svg, P[0], P[1], P[2], labels[0], bulge);
+      dim(svg, P[0], P[2], P[1], labels[1], bulge);
+      dim(svg, P[1], P[2], P[0], labels[2], bulge);
+    }
+  }
+  // 교과서 방향: 직각 오른쪽 아래, ○ 왼쪽 아래, ● 위. 밑변 w, 높이 h, 왼쪽 위 기준 (x, y)
+  function textbookTri(x, y, w, h) { return [[x + w, y + h], [x, y + h], [x + w, y]]; }
+  function times(svg, x, y, s) { el(svg, "text", { x: x, y: y, "font-size": 14, "font-weight": 700, fill: "#2f5d62", "text-anchor": "middle" }, s); }
+  (function () {
+    // 장면 1: 원래 직각삼각형 (a=4, b=3)
+    var s1 = document.getElementById("s1");
+    rtri(s1, textbookTri(85, 45, 132, 99), "#d4d0ea", ["a", "b", "c"], 11);
+
+    // 장면 2: a배·b배·c배 (모두 원래 삼각형과 같은 방향). "○배"는 도형 바로 밑에
+    var s2 = document.getElementById("s2"), k = 5;   // 한 단위 = 5px, a²=16 ab=12 b²=9 ac=20 bc=15 c²=25
+    rtri(s2, textbookTri(30, 18, 16 * k, 12 * k), "#f6cdd5", ["a²", "ab", "ac"], 6);
+    times(s2, 70, 118, "a배");
+    rtri(s2, textbookTri(185, 33, 12 * k, 9 * k), "#c3d9ef", ["ab", "b²", "bc"], 6);
+    times(s2, 215, 118, "b배");
+    rtri(s2, textbookTri(100, 140, 20 * k, 15 * k), "#fbdcb4", ["ac", "bc", "c²"], 6);
+    times(s2, 150, 252, "c배");
+
+    // 장면 3: 붙여서 만든 직사각형 (가로 c²=25, 세로 ab=12)
+    var s3 = document.getElementById("s3"), u = 10, ox = 25, oy = 42;
+    function p(x, y) { return [ox + x * u, oy + y * u]; }
+    var pink = [p(0, 12), p(16, 12), p(0, 0)];    // 직각 왼쪽 아래, ○ 가운데 아래, ● 왼쪽 위
+    var blue = [p(25, 12), p(25, 0), p(16, 12)];  // 직각 오른쪽 아래, ○ 오른쪽 위, ● 가운데 아래
+    var orange = [p(16, 12), p(0, 0), p(25, 0)];  // 직각 가운데 아래, ○ 왼쪽 위, ● 오른쪽 위
+    rtri(s3, pink, "#f6cdd5"); rtri(s3, blue, "#c3d9ef"); rtri(s3, orange, "#fbdcb4");
+    dim(s3, orange[1], orange[2], orange[0], "c²", 9);   // 윗변
+    dim(s3, pink[0], pink[2], pink[1], "ab", 9);         // 왼쪽 변
+    dim(s3, blue[0], blue[1], blue[2], "ab", 9);         // 오른쪽 변
+    dim(s3, pink[0], pink[1], pink[2], "a²", 9);         // 아랫변 왼쪽
+    dim(s3, blue[2], blue[0], blue[1], "b²", 9);         // 아랫변 오른쪽
+    dim(s3, pink[1], pink[2], pink[0], "ac", 7);         // 안쪽 빗변 (주황 쪽으로)
+    dim(s3, blue[1], blue[2], blue[0], "bc", 7);
+  })();
+</script>
+</body>
+</html>

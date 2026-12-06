@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[미리보기] ③ 정당화 — 세 삼각형 조작</title>
+<style>
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; background: #f6f3ec; color: #2b2b2b; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 20px 40px; }
+  h1 { font-size: 20px; color: #2f5d62; margin: 0 0 4px; }
+  .note { font-size: 14px; color: #6b6b6b; margin: 0 0 14px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 16px 18px; }
+  .task { font-size: 17px; line-height: 1.6; margin: 0 0 10px; }
+  .task b { color: #2f5d62; }
+  .intro { display: flex; align-items: center; gap: 12px; background: #f7f5f0; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-size: 15px; color: #444; }
+  .intro svg { width: 120px; height: 90px; flex: none; }
+  #board { width: 100%; height: auto; background: #fbfaf7; border: 1px dashed #d8d2c4; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #e2ddd2; background: #fff; font-size: 15px; font-family: inherit; cursor: pointer; }
+  .btn:disabled { opacity: .45; }
+  .hint { font-size: 14px; color: #6b6b6b; }
+  .ai { margin-top: 18px; background: #eef4f3; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+  .ai b { color: #2f5d62; }
+  .ai pre { white-space: pre-wrap; margin: 6px 0 0; font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>[미리보기] ③ 정당화 — 세 삼각형을 직접 움직여 도형 만들기</h1>
+  <p class="note">삼각형을 손가락(마우스)으로 끌어 옮기고, 위쪽 동그라미 손잡이를 끌어 돌리고, 버튼으로 뒤집어 보세요. 같은 길이의 변끼리 가까이 가면 자석처럼 붙습니다. 맨 아래 초록 상자는 AI에게 보내는 배치 정보(선생님 확인용)이며, 학생 화면에는 보이지 않습니다.</p>
+
+  <div class="card">
+    <p class="task"><b>이 규칙이 모든 직각삼각형에서 왜 성립하는지 설명해 보세요.</b> 직각삼각형을 a배, b배, c배 한 세 삼각형을 이리저리 붙여 도형을 만들고, 그 도형으로 이유를 설명해 보세요.</p>
+    <div class="intro">
+      <svg id="orig" viewBox="0 0 120 90"></svg>
+      <div>원래 직각삼각형(직각을 낀 두 변 a, b, 빗변 c)을 <b>a배, b배, c배</b> 해서 아래 세 삼각형을 만들었어요.<br>○와 ●는 크기가 같은 각끼리 같은 표시예요.</div>
+    </div>
+    <svg id="board" viewBox="0 0 700 470"></svg>
+    <div class="ctrl">
+      <button class="btn" id="flipBtn" disabled>↔ 뒤집기</button>
+      <button class="btn" id="resetBtn">처음 배치로</button>
+      <span class="hint" id="selHint">삼각형을 눌러 고르세요.</span>
+    </div>
+  </div>
+
+  <div class="ai"><b>AI에게 보내는 배치 정보 (미리보기 확인용)</b><pre id="desc"></pre></div>
+</div>
+
+<script>
+  var NS = "http://www.w3.org/2000/svg";
+  function el(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e); return e;
+  }
+
+  // ---------- 그리기 도우미 (승인된 표시 약속: 직각 □, ○, ●, 점선 호) ----------
+  function unit(V, P) { var dx = P[0] - V[0], dy = P[1] - V[1], d = Math.hypot(dx, dy); return [dx / d, dy / d]; }
+  function rightMark(g, V, P1, P2) {
+    var s = 8, a = unit(V, P1), b = unit(V, P2);
+    el(g, "polyline", { points: [V[0] + a[0] * s, V[1] + a[1] * s, V[0] + (a[0] + b[0]) * s, V[1] + (a[1] + b[1]) * s, V[0] + b[0] * s, V[1] + b[1] * s].join(","), fill: "none", stroke: "#222", "stroke-width": 1 });
+  }
+  function angleMark(g, V, P1, P2, open) {
+    var a = unit(V, P1), b = unit(V, P2), m = [a[0] + b[0], a[1] + b[1]], d = Math.hypot(m[0], m[1]);
+    var half = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))) / 2;
+    var dist = Math.max(13, 6.5 / Math.sin(half));
+    el(g, "circle", { cx: V[0] + m[0] / d * dist, cy: V[1] + m[1] / d * dist, r: 3, fill: open ? "#fff" : "#222", stroke: "#222", "stroke-width": 1 });
+  }
+  function dim(g, P1, P2, Opp, label, bulge) {
+    var mx = (P1[0] + P2[0]) / 2, my = (P1[1] + P2[1]) / 2;
+    var dx = P2[0] - P1[0], dy = P2[1] - P1[1], d = Math.hypot(dx, dy);
+    var nx = -dy / d, ny = dx / d;
+    if ((Opp[0] - mx) * nx + (Opp[1] - my) * ny > 0) { nx = -nx; ny = -ny; }
+    el(g, "path", { d: "M" + P1[0] + " " + P1[1] + " Q" + (mx + nx * bulge * 2) + " " + (my + ny * bulge * 2) + " " + P2[0] + " " + P2[1], fill: "none", stroke: "#666", "stroke-width": 1, "stroke-dasharray": "4 3" });
+    el(g, "text", { x: mx + nx * (bulge + 9), y: my + ny * (bulge + 9) + 5, "font-size": 15, "font-style": "italic", "font-family": "Times New Roman, serif", "text-anchor": "middle" }, label);
+  }
+  // [직각 R, ○ O, ● D], 라벨 [R–O, R–D, O–D]
+  // skip[k]가 참이면 labels[k] 변의 길이 표시를 그리지 않음 (맞붙은 변은 한 번만)
+  function drawTri(g, P, fill, labels, strokeW, skip) {
+    skip = skip || [];
+    el(g, "polygon", { points: P.map(function (p) { return p.join(","); }).join(" "), fill: fill, stroke: "#222", "stroke-width": strokeW || 1.8, "stroke-linejoin": "round" });
+    rightMark(g, P[0], P[1], P[2]);
+    angleMark(g, P[1], P[0], P[2], true);
+    angleMark(g, P[2], P[0], P[1], false);
+    if (labels) {
+      if (!skip[0]) dim(g, P[0], P[1], P[2], labels[0], 6);
+      if (!skip[1]) dim(g, P[0], P[2], P[1], labels[1], 6);
+      if (!skip[2]) dim(g, P[1], P[2], P[0], labels[2], 6);
+    }
+  }
+
+  // 원래 삼각형 (a=4, b=3)
+  drawTri(document.getElementById("orig"), [[96, 72], [24, 72], [96, 18]], "#d4d0ea", ["a", "b", "c"]);
+
+  // ---------- 세 삼각형 ----------
+  var K = 8;   // 한 단위 = 8px. a=4, b=3, c=5
+  function makeTri(name, scale, fill, labels, x, y) {
+    var w = 4 * scale * K, h = 3 * scale * K, cx = 2 * w / 3, cy = 2 * h / 3;
+    return { name: name, fill: fill, labels: labels, local: [[w - cx, h - cy], [-cx, h - cy], [w - cx, -cy]],
+             x: x, y: y, rot: 0, flip: false, start: [x, y] };
+  }
+  var tris;
+  function reset() {
+    tris = [
+      makeTri("a배", 4, "#f6cdd5", ["a²", "ab", "ac"], 140, 140),
+      makeTri("b배", 3, "#c3d9ef", ["ab", "b²", "bc"], 380, 110),
+      makeTri("c배", 5, "#fbdcb4", ["ac", "bc", "c²"], 500, 330)
+    ];
+    selected = null;
+  }
+  var selected = null;
+  function world(t) {
+    var c = Math.cos(t.rot), s = Math.sin(t.rot);
+    return t.local.map(function (p) {
+      var px = t.flip ? -p[0] : p[0], py = p[1];
+      return [t.x + px * c - py * s, t.y + px * s + py * c];
+    });
+  }
+  // 그림 순서를 바꿔도 꼭짓점 의미(직각, ○, ●)가 유지되도록 world는 local 순서 그대로
+  function handlePos(t) {
+    var r = Math.max.apply(null, t.local.map(function (p) { return Math.hypot(p[0], p[1]); })) + 22;
+    return [t.x + Math.sin(t.rot) * r, t.y - Math.cos(t.rot) * r];
+  }
+
+  var board = document.getElementById("board");
+  function render() {
+    while (board.firstChild) board.removeChild(board.firstChild);
+    var order = tris.filter(function (t) { return t !== selected; });
+    if (selected) order.push(selected);
+    // 맞붙은 변 찾기: 변 i(꼭짓점 i–i+1) → 라벨 번호 [0, 2, 1][i]
+    var W = tris.map(world), glued = tris.map(function () { return [false, false, false]; }), skip = tris.map(function () { return []; });
+    for (var u = 0; u < 3; u++) for (var v = u + 1; v < 3; v++) for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+      var p1 = W[u][i], p2 = W[u][(i + 1) % 3], q1 = W[v][j], q2 = W[v][(j + 1) % 3];
+      if ((near(p1, q1) && near(p2, q2)) || (near(p1, q2) && near(p2, q1))) {
+        glued[u][i] = glued[v][j] = true;
+        skip[v][[0, 2, 1][j]] = true;     // 길이 표시는 한쪽 삼각형에서만
+      }
+    }
+    order.forEach(function (t) {
+      var n = tris.indexOf(t), g = el(board, "g", {});
+      drawTri(g, W[n], t.fill, null, t === selected ? 2.6 : 1.8);
+    });
+    // 변 길이 표시와 이름은 모든 삼각형 위에 (옆 삼각형에 가리지 않게)
+    order.forEach(function (t) {
+      var n = tris.indexOf(t), g = el(board, "g", {}), P = W[n], s = skip[n], L = t.labels;
+      if (!s[0]) dim(g, P[0], P[1], P[2], L[0], 6);
+      if (!s[1]) dim(g, P[0], P[2], P[1], L[1], 6);
+      if (!s[2]) dim(g, P[1], P[2], P[0], L[2], 6);
+      // 이름(a배 등)은 아직 아무 데도 붙지 않았을 때만, 도형 바로 밑에
+      if (!glued[n].some(Boolean)) {
+        var maxY = Math.max(W[n][0][1], W[n][1][1], W[n][2][1]);
+        el(g, "text", { x: t.x, y: maxY + 34, "font-size": 15, "font-weight": 700, fill: "#2f5d62", "text-anchor": "middle" }, t.name);
+      }
+    });
+    if (selected) {
+      var h = handlePos(selected);
+      el(board, "line", { x1: selected.x, y1: selected.y, x2: h[0], y2: h[1], stroke: "#2f5d62", "stroke-width": 1.5, "stroke-dasharray": "3 3" });
+      el(board, "circle", { cx: h[0], cy: h[1], r: 13, fill: "#2f5d62", stroke: "#fff", "stroke-width": 2 });
+      el(board, "text", { x: h[0], y: h[1] + 5, "font-size": 15, fill: "#fff", "text-anchor": "middle" }, "⟳");
+    }
+    document.getElementById("flipBtn").disabled = !selected;
+    document.getElementById("selHint").textContent = selected ? selected.name + " 삼각형을 골랐어요. 끌어서 옮기고, 동그라미 손잡이로 돌려 보세요." : "삼각형을 눌러 고르세요.";
+    document.getElementById("desc").textContent = describe();
+  }
+
+  // ---------- 손으로 조작 ----------
+  function svgPoint(e) {
+    var pt = board.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var p = pt.matrixTransform(board.getScreenCTM().inverse()); return [p.x, p.y];
+  }
+  function inside(P, q) {
+    function side(a, b) { return (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]); }
+    var d1 = side(P[0], P[1]), d2 = side(P[1], P[2]), d3 = side(P[2], P[0]);
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+  }
+  var drag = null;
+  board.addEventListener("pointerdown", function (e) {
+    var q = svgPoint(e);
+    if (selected) {
+      var h = handlePos(selected);
+      if (Math.hypot(q[0] - h[0], q[1] - h[1]) < 22) {
+        drag = { mode: "rotate", t: selected, offset: Math.atan2(q[1] - selected.y, q[0] - selected.x) - selected.rot };
+        board.setPointerCapture(e.pointerId); return;
+      }
+    }
+    var hit = null;
+    var order = tris.filter(function (t) { return t !== selected; });
+    if (selected) order.push(selected);
+    for (var i = order.length - 1; i >= 0; i--) if (inside(world(order[i]), q)) { hit = order[i]; break; }
+    selected = hit;
+    if (hit) { drag = { mode: "move", t: hit, dx: q[0] - hit.x, dy: q[1] - hit.y }; board.setPointerCapture(e.pointerId); }
+    render();
+  });
+  board.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var q = svgPoint(e), t = drag.t;
+    if (drag.mode === "move") { t.x = Math.max(0, Math.min(700, q[0] - drag.dx)); t.y = Math.max(0, Math.min(470, q[1] - drag.dy)); }
+    else t.rot = Math.atan2(q[1] - t.y, q[0] - t.x) - drag.offset;
+    render();
+  });
+  function endDrag() { if (!drag) return; snap(drag.t); drag = null; render(); }
+  board.addEventListener("pointerup", endDrag);
+  board.addEventListener("pointercancel", endDrag);
+  document.getElementById("flipBtn").addEventListener("click", function () { if (selected) { selected.flip = !selected.flip; snap(selected); render(); } });
+  document.getElementById("resetBtn").addEventListener("click", function () { reset(); render(); });
+
+  // ---------- 자석: 같은 길이의 변끼리 가까우면 딱 맞게 붙임, 아니면 꼭짓점끼리 ----------
+  function snap(t) {
+    var P = world(t), best = null;
+    tris.forEach(function (o) {
+      if (o === t) return;
+      var Q = world(o);
+      for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+        var p1 = P[i], p2 = P[(i + 1) % 3], q1 = Q[j], q2 = Q[(j + 1) % 3];
+        var lp = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), lq = Math.hypot(q2[0] - q1[0], q2[1] - q1[1]);
+        if (Math.abs(lp - lq) > 1) continue;
+        [[q1, q2], [q2, q1]].forEach(function (qq) {
+          var a = qq[0], b = qq[1];
+          var dRot = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+          dRot = Math.atan2(Math.sin(dRot), Math.cos(dRot));
+          var dist = Math.hypot((p1[0] + p2[0]) / 2 - (a[0] + b[0]) / 2, (p1[1] + p2[1]) / 2 - (a[1] + b[1]) / 2);
+          if (Math.abs(dRot) < 0.45 && dist < 40) {
+            var score = dist + Math.abs(dRot) * 60;
+            if (!best || score < best.score) best = { score: score, dRot: dRot, i: i, a: a };
+          }
+        });
+      }
+    });
+    if (best) {
+      t.rot += best.dRot;
+      var p = world(t)[best.i];
+      t.x += best.a[0] - p[0]; t.y += best.a[1] - p[1];
+      return;
+    }
+    // 꼭짓점끼리
+    var bestV = null;
+    tris.forEach(function (o) {
+      if (o === t) return;
+      world(o).forEach(function (qv) {
+        P.forEach(function (pv) {
+          var d = Math.hypot(pv[0] - qv[0], pv[1] - qv[1]);
+          if (d < 16 && (!bestV || d < bestV.d)) bestV = { d: d, dx: qv[0] - pv[0], dy: qv[1] - pv[1] };
+        });
+      });
+    });
+    if (bestV) { t.x += bestV.dx; t.y += bestV.dy; }
+  }
+
+  // ---------- AI에게 보내는 배치 정보 ----------
+  var ANGLE_NAME = ["직각", "○", "●"], ANGLE_DEG = [90, Math.atan2(3, 4) * 180 / Math.PI, Math.atan2(4, 3) * 180 / Math.PI];
+  // 변 i: 꼭짓점 i–(i+1). local 순서 [R, O, D] → 변 0: R–O(labels[0]), 변 1: O–D(labels[2]), 변 2: D–R(labels[1])
+  function edgeLabel(t, i) { return [t.labels[0], t.labels[2], t.labels[1]][i]; }
+  function near(p, q) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 2; }
+  function describe() {
+    var W = tris.map(world), lines = [];
+    for (var u = 0; u < 3; u++) for (var v = u + 1; v < 3; v++) for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+      var p1 = W[u][i], p2 = W[u][(i + 1) % 3], q1 = W[v][j], q2 = W[v][(j + 1) % 3];
+      if ((near(p1, q1) && near(p2, q2)) || (near(p1, q2) && near(p2, q1)))
+        lines.push("맞붙은 변: " + tris[u].name + "의 " + edgeLabel(tris[u], i) + " 변 = " + tris[v].name + "의 " + edgeLabel(tris[v], j) + " 변");
+    }
+    var used = [];
+    for (var a = 0; a < 3; a++) for (var k = 0; k < 3; k++) {
+      if (used.some(function (x) { return x[0] === a && x[1] === k; })) continue;
+      var group = [[a, k]];
+      for (var b = a + 1; b < 3; b++) for (var m = 0; m < 3; m++) if (near(W[a][k], W[b][m])) group.push([b, m]);
+      if (group.length < 2) continue;
+      used = used.concat(group);
+      var sum = 0, names = group.map(function (gk) { sum += ANGLE_DEG[gk[1]]; return tris[gk[0]].name + " " + ANGLE_NAME[gk[1]]; });
+      var s = Math.round(sum);
+      lines.push("한 점에 모인 각: " + names.join(" + ") + " (합 " + s + "°" + (s === 180 ? ", 한 직선" : s === 90 ? ", 직각" : s === 360 ? ", 한 바퀴" : "") + ")");
+    }
+    return lines.length ? lines.join("\n") : "아직 맞붙은 곳이 없음";
+  }
+
+  reset(); render();
+</script>
+</body>
+</html>
